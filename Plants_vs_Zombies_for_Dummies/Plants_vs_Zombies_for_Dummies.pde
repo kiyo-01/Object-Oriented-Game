@@ -1,6 +1,7 @@
 //testing animations 
-PImage peaIdle[], flowerIdle[];
-int peaFrame, flowerFrame;
+PImage peaIdle[], flowerIdle[], zombieWalk[], zombieEat[];
+int peaFrame, flowerFrame, zombieFrame;
+boolean noBlock = true;
 
 
 
@@ -17,6 +18,15 @@ void setup(){
   for (int i = 0; i < flowerIdle.length; i++){
     flowerIdle[i] = loadImage("sunflower" + (i + 1) + ".png");
   }
+  zombieWalk = new PImage[2];
+  for (int i = 0; i < zombieWalk.length; i++){
+    zombieWalk[i] = loadImage("zombieWalk" + (i + 1) + ".png");
+  
+  zombieEat = new PImage[2];
+  zombieEat[0] = loadImage("zombieEat1.png");
+  zombieEat[1] = loadImage("zombieEat2.png");
+  
+}
 }
 
 void draw(){
@@ -26,7 +36,14 @@ void draw(){
     peaFrame = (peaFrame + 1) % peaIdle.length;
     flowerFrame = (flowerFrame + 1) % flowerIdle.length;
   }
+  if (frameCount % 50 == 0){
+    zombieFrame = (zombieFrame + 1) % zombieWalk.length;
+  }
   
   image(peaIdle[peaFrame], width/2, height/2);
   image(flowerIdle[flowerFrame], 100, height/2);
+  
+  if (noBlock){
+    image(zombieWalk[zombieFrame], 700, height/2);
+  }
 }
