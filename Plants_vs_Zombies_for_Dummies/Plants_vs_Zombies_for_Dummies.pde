@@ -21,11 +21,10 @@ void setup(){
   zombieWalk = new PImage[2];
   for (int i = 0; i < zombieWalk.length; i++){
     zombieWalk[i] = loadImage("zombieWalk" + (i + 1) + ".png");
-  
+  }
   zombieEat = new PImage[2];
-  zombieEat[0] = loadImage("zombieEat1.png");
-  zombieEat[1] = loadImage("zombieEat2.png");
-  
+  for (int i = 0; i < zombieEat.length; i++){
+    zombieEat[i] = loadImage("zombieEat" + (i + 1) + ".png");
 }
 }
 
@@ -45,5 +44,11 @@ void draw(){
   
   if (noBlock){
     image(zombieWalk[zombieFrame], 700, height/2);
+  } else {
+    image(zombieEat[zombieFrame], 700, height/2);
   }
+}
+
+void keyPressed(){
+  noBlock = !noBlock;
 }
