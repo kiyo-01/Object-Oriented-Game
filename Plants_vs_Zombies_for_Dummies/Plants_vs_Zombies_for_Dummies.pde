@@ -2,14 +2,13 @@
 PImage zombieWalk[], zombieEat[];
 PImage lawn, shovel, sun;
 int zombieFrame;
-boolean noBlock = true, shoveling = false;
-
+boolean noBlock = true, shoveling = false, plantingMode = false;
+int sunBank;
 int rows = 3, cols = 7;
 Tile[][] tiles = new Tile[rows][cols];
 
 int gameState = 1; //1 = gameplay, 2 = win, 3 = loss
-
-
+int selectedPlantType = 0; //1 = peashooter, 2 = sunflower, 3 = wallnut
 void setup(){
 
   size(960, 540);
@@ -78,13 +77,75 @@ void draw(){
 }
 
 void keyPressed(){
-  noBlock = !noBlock;
+
+  
+  
+  
 }
 
 void mousePressed(){
 
+  if (gameState == 1){
+    boolean clickedCard = false; 
+    
+    //seed packet hitboxes
+    if (mouseX >= 151 && mouseX <= 241 && 
+        mouseY >= 6 && mouseY <= 92){
+      selectedPlantType = 1;
+      plantingMode = true;
+      clickedCard = true;
+    } else if (mouseX >= 265 && mouseX <= 348 && 
+               mouseY >= 6 && mouseY <= 89){
+      selectedPlantType = 2;
+      plantingMode = true;
+      clickedCard = true;
+    } else if (mouseX >= 375 && mouseX <= 446 &&
+               mouseY >= 8 && mouseY <= 86){
+      selectedPlantType = 3;
+      plantingMode = true;
+      clickedCard = true;
+    }
   
+  if (!clickedCard) {
+    if (plantingMode && selectedPlantType != 0){
+      boolean placed = false;
+      int r, c;
+      for (r = 0; r < rows; r++){
+        for (c = 0; c < cols; c++){
+          Tile t = tiles[r][c];
+          if (mouseX >= t.x1 && mouseX <= t.x2 
+           && mouseY >= t.y1 && mouseY <= t.y2){
+             if (t.plant == null){
+                int cost = 0;
+                if (selectedPlantType == 1){
+                  cost = 100;
+                } else if (selectedPlantType == 2 || 
+                           selectedPlantType == 3){
+                  cost = 50;
+                }
+                if (sunBank >= cost){
+                  sunBank = sunBank - cost;
+                  t.plant = new Plant(t, selectedPlantType);
+                  placed = true;
+                }
+             }
+           }
+        }
+      }
+      //clicked not on a tile = not placed + exit planting mode
+      if (!placed){
+        plantingMode = false;
+        selectedPlantType = 0;
+      }
+    } else {
+      //click somewhere else while not in planting mode = just clear
+      plantingMode = false;
+      selectedPlantType = 0;
+    }
+  }
+  }
+
   
-  
-  println("x " + mouseX + ", y " + mouseY);
+  println(selectedPlantType, plantingMode);
+
 }

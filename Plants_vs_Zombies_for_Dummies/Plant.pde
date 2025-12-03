@@ -4,9 +4,7 @@ class Plant{
   boolean dead;
   PImage peashooterIdle[], sunflowerIdle[], wallnutIdle, wallnutHurt, wallnutDamaged;
   int peashooterFrame, sunflowerFrame;
-  int typePeashooter = 1;
-  int typeSunflower = 2;
-  int typeWallnut = 3;
+
   
   Plant(Tile tile, int plantType){
     type = plantType;
@@ -30,11 +28,11 @@ class Plant{
   wallnutHurt = loadImage("walnut2.png");
   wallnutDamaged = loadImage("wallnut3.png");
     
-    if (type == typePeashooter){
+    if (type == 1){
       hp = 100;
-    } else if (type == typeSunflower){
+    } else if (type == 2){
       hp = 100;
-    } else if (type == typeWallnut){
+    } else if (type == 3){
       hp = 900;
     }
   }
@@ -50,32 +48,32 @@ class Plant{
          sunflowerFrame = (sunflowerFrame + 1) % sunflowerIdle.length;
          }
          
-         if (type == typePeashooter){
+         if (type == 1){
            if (cd > 0){
              cd = cd - 1;
            } else {
            //pea shooting 
            float shibal = 1;
            }
-         } else if (type == typeSunflower){
+         } else if (type == 2){
            if (cd > 0){ 
              cd = cd - 1;
            } else {
            //sundrop
            float shibal = 2;
            }
-         } else if (type == typeWallnut){
+         } else if (type == 3){
          }
      }
     }
   }
   void show(){
     imageMode(CENTER);
-    if (type == typePeashooter){
+    if (type == 1){
       image(peashooterIdle[peashooterFrame], x, y, 180, 180);
-    } else if (type == typeSunflower){
+    } else if (type == 2){
       image(sunflowerIdle[sunflowerFrame], x, y, 180, 180);
-    } else if (type == typeWallnut){
+    } else if (type == 3){
       image(wallnutIdle, x, y, 180, 180);
     }
 
