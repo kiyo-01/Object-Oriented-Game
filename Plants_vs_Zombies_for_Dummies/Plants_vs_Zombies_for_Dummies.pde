@@ -4,10 +4,15 @@ PImage lawn, shovel, sun;
 int peaFrame, flowerFrame, zombieFrame;
 boolean noBlock = true, shoveling = false;
 
+
+
 int rows = 3, cols = 7;
 Tile[][] tiles = new Tile[rows][cols];
 
-
+int gameState = 1; //1 = gameplay, 2 = win, 3 = loss
+int typePeashooter = 1;
+int typeSunflower = 2;
+int typeWallnut = 3;
 
 void setup(){
 
@@ -94,5 +99,10 @@ void keyPressed(){
 }
 
 void mousePressed(){
+  // find which tile was clicked
+  Tile clicked = null;
+  
+  
+  
   println("x " + mouseX + ", y " + mouseY);
 }
