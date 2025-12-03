@@ -2,7 +2,9 @@ class Plant{
   int type, row, col, hp, cd;
   float x, y;
   boolean dead;
-  PImage peashooterIdle[], sunflowerIdle[], wallnutIdle, wallnutHurt, wallnutDamaged;
+  PImage peashooterIdle[], sunflowerIdle[], wallnutIdle, 
+         wallnutHurt, wallnutDamaged;
+  PImage peashooterSelected, sunflowerSelected, wallnutSelected;
   int peashooterFrame, sunflowerFrame;
 
   
@@ -11,7 +13,7 @@ class Plant{
     row = tile.row;
     col = tile.col; 
     x = (tile.x1 + tile.x2) / 2;
-    y = (tile.y1 + tile.y2) / 1.5;
+    y = (tile.y1 + tile.y2) / 2; //reverted, I am stupid
     cd = 0;
     dead = false;
     
@@ -26,7 +28,8 @@ class Plant{
   
   wallnutIdle = loadImage("walnut1.png");
   wallnutHurt = loadImage("walnut2.png");
-  wallnutDamaged = loadImage("wallnut3.png");
+  wallnutDamaged = loadImage("walnut3.png");
+
     
     if (type == 1){
       hp = 100;
@@ -76,12 +79,7 @@ class Plant{
     } else if (type == 3){
       image(wallnutIdle, x, y, 180, 180);
     }
-
-  
-  
-  
-  
-  
-  
   }
+  
+
 }

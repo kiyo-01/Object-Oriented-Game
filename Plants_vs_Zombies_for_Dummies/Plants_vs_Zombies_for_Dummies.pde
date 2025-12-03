@@ -1,9 +1,10 @@
 //testing animations 
 PImage zombieWalk[], zombieEat[];
-PImage lawn, shovel, sun;
+PImage lawn, shovel, sun, ui;
+PImage peashooterSelected, sunflowerSelected, wallnutSelected;
 int zombieFrame;
 boolean noBlock = true, shoveling = false, plantingMode = false;
-int sunBank;
+int sunBank = 5000;
 int rows = 3, cols = 7;
 Tile[][] tiles = new Tile[rows][cols];
 
@@ -16,7 +17,13 @@ void setup(){
   imageMode(CENTER);
   
   lawn = loadImage("lawn.png");
+  ui = loadImage("lawnUI.png");
   shovel = loadImage("shovel.png");
+  
+    
+  peashooterSelected = loadImage("peashooterSelected.png");
+  sunflowerSelected = loadImage("sunflowerSelected.png");
+  wallnutSelected = loadImage("wallnutSelected.png");
   
   tiles[0][0] = new Tile(39, 111, 152, 222, 0, 0);
   tiles[0][1] = new Tile(159, 109, 281, 229, 0, 1);
@@ -42,11 +49,6 @@ void setup(){
   tiles[2][5] = new Tile(661, 374, 786, 500, 2, 5);
   tiles[2][6] = new Tile(791, 376, 915, 506, 2, 6);
   
-  
-  
-  
-  
-
   zombieWalk = new PImage[2];
   for (int i = 0; i < zombieWalk.length; i++){
     zombieWalk[i] = loadImage("zombieWalk" + (i + 1) + ".png");
@@ -65,6 +67,16 @@ void draw(){
     image(shovel, width/2, height/2);
   }
   
+  for (int r = 0; r < rows; r++){
+  for (int c = 0; c < cols; c++){
+    Tile t = tiles[r][c];
+    if (t.plant != null && !t.plant.dead){
+      t.plant.update(); //animation logic
+      t.plant.show(); //drawn sprite
+    }
+  }
+}
+  
   if (frameCount % 50 == 0){
     zombieFrame = (zombieFrame + 1) % zombieWalk.length;
   }
@@ -74,6 +86,14 @@ void draw(){
   } else {
     image(zombieEat[zombieFrame], 700, height/2, 195, 270);
   }
+  //show order; lawn, plants, zombies, sun, UI, shovel
+  drawUI();
+  select();
+}
+
+void drawUI(){
+  image(ui, width/2, height/2);
+
 }
 
 void keyPressed(){
@@ -148,4 +168,14 @@ void mousePressed(){
   
   println(selectedPlantType, plantingMode);
 
+}
+
+void select(){
+  if (selectedPlantType == 1 && plantingMode == true){
+  image(peashooterSelected, width/2, height/2);  
+  } else if (selectedPlantType == 2 && plantingMode == true){
+  image(sunflowerSelected, width/2, height/2);
+  } else if (selectedPlantType == 3 && plantingMode == true){
+  image(wallnutSelected, width/2, height/2);
+  }
 }
