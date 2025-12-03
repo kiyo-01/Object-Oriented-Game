@@ -1,18 +1,14 @@
 //testing animations 
-PImage peaIdle[], flowerIdle[], zombieWalk[], zombieEat[];
+PImage zombieWalk[], zombieEat[];
 PImage lawn, shovel, sun;
-int peaFrame, flowerFrame, zombieFrame;
+int zombieFrame;
 boolean noBlock = true, shoveling = false;
-
-
 
 int rows = 3, cols = 7;
 Tile[][] tiles = new Tile[rows][cols];
 
 int gameState = 1; //1 = gameplay, 2 = win, 3 = loss
-int typePeashooter = 1;
-int typeSunflower = 2;
-int typeWallnut = 3;
+
 
 void setup(){
 
@@ -51,14 +47,7 @@ void setup(){
   
   
   
-  peaIdle = new PImage[4];
-  for (int i = 0; i < peaIdle.length; i++){
-    peaIdle[i] = loadImage("peashooter" + (i + 1) + ".png");
-  }
-  flowerIdle = new PImage[4];
-  for (int i = 0; i < flowerIdle.length; i++){
-    flowerIdle[i] = loadImage("sunflower" + (i + 1) + ".png");
-  }
+
   zombieWalk = new PImage[2];
   for (int i = 0; i < zombieWalk.length; i++){
     zombieWalk[i] = loadImage("zombieWalk" + (i + 1) + ".png");
@@ -76,16 +65,10 @@ void draw(){
   if (!shoveling){
     image(shovel, width/2, height/2);
   }
-  if (frameCount % 20 == 0){
-    peaFrame = (peaFrame + 1) % peaIdle.length;
-    flowerFrame = (flowerFrame + 1) % flowerIdle.length;
-  }
+  
   if (frameCount % 50 == 0){
     zombieFrame = (zombieFrame + 1) % zombieWalk.length;
   }
-  
-  image(peaIdle[peaFrame], width/2, height/2, 180, 180);
-  image(flowerIdle[flowerFrame], 100, height/2, 180, 180);
   
   if (noBlock){
     image(zombieWalk[zombieFrame], 700, height/2, 195, 270);
@@ -99,8 +82,7 @@ void keyPressed(){
 }
 
 void mousePressed(){
-  // find which tile was clicked
-  Tile clicked = null;
+
   
   
   
