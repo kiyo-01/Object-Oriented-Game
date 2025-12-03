@@ -109,23 +109,47 @@ void mousePressed(){
     boolean clickedCard = false; 
     
     //seed packet hitboxes
+    
+    //peashooter
     if (mouseX >= 151 && mouseX <= 241 && 
         mouseY >= 6 && mouseY <= 92){
-      selectedPlantType = 1;
-      plantingMode = true;
       clickedCard = true;
+    //if you click this square again, while already selected
+    //"unselect" it
+    if (plantingMode && selectedPlantType == 1) {
+        plantingMode = false;
+        selectedPlantType = 0;
+    } else {
+       //otherwise select as normal
+        selectedPlantType = 1;
+        plantingMode = true;
+    }
+      //sunflower
     } else if (mouseX >= 265 && mouseX <= 348 && 
                mouseY >= 6 && mouseY <= 89){
-      selectedPlantType = 2;
-      plantingMode = true;
       clickedCard = true;
+    
+    if (plantingMode && selectedPlantType == 2) {
+        plantingMode = false;
+        selectedPlantType = 0;
+      } else {
+        selectedPlantType = 2;
+        plantingMode = true;
+      }
+      //wallnut
     } else if (mouseX >= 375 && mouseX <= 446 &&
                mouseY >= 8 && mouseY <= 86){
-      selectedPlantType = 3;
-      plantingMode = true;
       clickedCard = true;
+    if (plantingMode && selectedPlantType == 3) {
+        plantingMode = false;
+        selectedPlantType = 0;
+      } else {
+        selectedPlantType = 3;
+        plantingMode = true;
+      }
     }
   
+  //placing plants on tiles
   if (!clickedCard) {
     if (plantingMode && selectedPlantType != 0){
       boolean placed = false;
@@ -153,10 +177,10 @@ void mousePressed(){
         }
       }
       //clicked not on a tile = not placed + exit planting mode
-      if (!placed){
+      //(removed if to make it always reset to 0 after planting)
         plantingMode = false;
         selectedPlantType = 0;
-      }
+      
     } else {
       //click somewhere else while not in planting mode = just clear
       plantingMode = false;
