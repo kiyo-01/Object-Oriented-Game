@@ -19,6 +19,11 @@ int lastSkySunFrame = 0;
 boolean firstZombie = true, secondZombie = false, thirdZombie = false;
 int zSpawn = 0; 
 
+import processing.sound.*;
+
+SoundFile grassWalk, hit, yummy, pickup;
+
+
 void setup(){
 
   size(960, 540);
@@ -28,11 +33,19 @@ void setup(){
   lawn = loadImage("lawn.png");
   ui = loadImage("lawnUI.png");
   shovel = loadImage("shovel.png");
-  
     
   peashooterSelected = loadImage("peashooterSelected.png");
   sunflowerSelected = loadImage("sunflowerSelected.png");
   wallnutSelected = loadImage("wallnutSelected.png");
+  
+  grassWalk = new SoundFile(this, "04. Grasswalk.wav");
+  hit = new SoundFile(this, "plants-vs-zombies-hit.wav");
+  yummy = new SoundFile(this, "pvz-eating-yummy.wav");
+  pickup = new SoundFile(this, "plants-vs-zombies-sun-pickup.wav");
+  
+  if (gameState == 1){
+
+  }
   
   tiles[0][0] = new Tile(39, 111, 152, 222, 0, 0);
   tiles[0][1] = new Tile(159, 109, 281, 229, 0, 1);
@@ -65,8 +78,8 @@ void draw(){
 
   
   if (gameState == 1){
- 
-  image(lawn, width/2, height/2);
+
+  image(lawn, width/2, height/2); //YOU FORGOT TO UPLOAD THE BACKGROUND YOU DOLT
   
   if (!shoveling){
     image(shovel, width/2, height/2);
@@ -178,14 +191,13 @@ void mousePressed(){
       SunDrop s = suns.get(i);
       float d = dist(mouseX, mouseY, s.pos.x, s.pos.y);
       if (d < 20){
-        sunBank = sunBank + s.value;
+        sunBank += + s.value;
         s.gone = true;
         clickedSun = true;
+        pickup.play();
       }
     }
-    
-    
-    
+
     if (!clickedSun){
       clickedCard = false;
     

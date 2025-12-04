@@ -5,6 +5,9 @@ class Pea{
   int totalZombies = 20;
   boolean gone;
   PImage pea;
+
+  
+  
   
   Pea(){
 
@@ -12,6 +15,7 @@ class Pea{
     dmg = 20;
     gone = false; 
     pea = loadImage("pea.png");
+
   }
   
   void update(){
@@ -28,15 +32,18 @@ class Pea{
         for (i = 0; i < zombies.size(); i += 1){
           Zombie z = zombies.get(i);
           if (!z.dead && z.row == row){
+            //https://processing.org/reference/dist_.html
             float d = dist(pos.x, pos.y, z.pos.x, z.pos.y);
             if (d < 20){
               //hit 
               z.hp -= dmg;
               gone = true;
+              hit.play();
               
               if (z.hp <= 0){
                 z.dead = true;
                 totalZombies -= 1;
+
               }
             }
           }

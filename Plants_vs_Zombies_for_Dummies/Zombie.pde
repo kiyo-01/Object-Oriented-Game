@@ -41,6 +41,7 @@ class Zombie{
           p.hp -= 2;
           if (p.hp <= 0){
             p.dead = true;
+            t.plant = null;
           }
         }
       }
@@ -48,6 +49,7 @@ class Zombie{
     
     if (ediblePlant){
       eating = true;
+
     } else { 
       eating = false;
       //no plant in range to eat, keep moving
@@ -57,6 +59,7 @@ class Zombie{
       }
     }
     
+ 
     if (hp <= 0){
       dead = true;
     }

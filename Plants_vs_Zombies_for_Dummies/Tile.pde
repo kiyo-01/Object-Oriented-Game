@@ -2,7 +2,6 @@ class Tile{
   int row, col;
   float x1, y1, x2, y2;
   Plant plant;
-  boolean hover; //mouse highlight? optional
   
   Tile(float tx1, float ty1, float tx2, float ty2, int r, int c){
     x1 = tx1;
@@ -12,7 +11,7 @@ class Tile{
     row = r;
     col = c;
     plant = null;
-    hover = false;
+
  
   }
 }
