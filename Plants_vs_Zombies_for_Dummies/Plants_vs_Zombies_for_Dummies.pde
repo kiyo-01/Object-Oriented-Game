@@ -320,6 +320,12 @@ void spawnZombie(){
     startY = (tiles[2][0].y1 + tiles[2][0].y2)/2.0;
   }
   
+  //slight vertical offset so they don't fuse
+  float jitter = random(-6, 6);
+  float rowTop = tiles[rowNumber][0].y1;
+  float rowBottom = tiles[rowNumber][0].y2;
+  startY = constrain(startY + jitter, rowTop, rowBottom-5);
+  
   Zombie z = new Zombie();
   
   //start just off the right edge on the "road"
