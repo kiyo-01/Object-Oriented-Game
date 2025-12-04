@@ -39,6 +39,9 @@ class Zombie{
           
           //eat the plant
           p.hp -= 2;
+          if (!yummy.isPlaying()){
+          yummy.play();
+          }
           if (p.hp <= 0){
             p.dead = true;
             t.plant = null;
