@@ -1,6 +1,6 @@
 //testing animations 
 PImage zombieWalk[], zombieEat[];
-PImage lawn, shovel, sun, ui;
+PImage lawn, shovel, ui;
 PImage peashooterSelected, sunflowerSelected, wallnutSelected;
 int zombieFrame;
 boolean noBlock = true, shoveling = false, plantingMode = false;
@@ -10,6 +10,13 @@ Tile[][] tiles = new Tile[rows][cols];
 
 int gameState = 1; //1 = gameplay, 2 = win, 3 = loss
 int selectedPlantType = 0; //1 = peashooter, 2 = sunflower, 3 = wallnut
+
+ArrayList<SunDrop> suns = new ArrayList<SunDrop>();
+
+int skySunInterval = 260; //how often sky suns appear (in frames)
+int lastSkySunFrame = 0;
+
+
 void setup(){
 
   size(960, 540);
@@ -89,6 +96,13 @@ void draw(){
   //show order; lawn, plants, zombies, sun, UI, shovel
   drawUI();
   select();
+  
+  //little system to spawn suns periodically
+  if (frameCount - lastSkySunFrame > skySunInterval){
+    spawnSkySun();
+    lastSkySunFrame = frameCount;
+  }
+  
 }
 
 void drawUI(){
@@ -202,4 +216,19 @@ void select(){
   } else if (selectedPlantType == 3 && plantingMode == true){
   image(wallnutSelected, width/2, height/2);
   }
+}
+
+void spawnSkySun(){
+  SunDrop s = new SunDrop();
+  
+  //random x somewhere in the lawn
+  //https://processing.org/reference/PVector_set_.html
+  s.pos.set(random(width*0.2, width*0.8), -20);
+  
+  //slow downward speed plus gravity
+  s.vel.set(0, 1);
+  s.acc.set(0, 0.08); //because I NEED to have accel
+  
+  s.value = 25;
+  suns.add(s);
 }
