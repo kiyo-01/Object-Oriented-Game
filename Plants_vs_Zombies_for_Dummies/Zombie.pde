@@ -2,11 +2,11 @@ class Zombie{
   PVector pos = new PVector();
   PVector vel = new PVector();
   int row, hp, zombieFrame;
-  boolean dead, reachedHouse, eating;
+  boolean dead, reachedHouse, eating = false;
   PImage zombieWalk[], zombieEat[];
  
   Zombie(){
-    hp = 100;
+    hp = 160;
     dead = false;
     reachedHouse = false;
     
@@ -38,7 +38,7 @@ class Zombie{
           ediblePlant = true;
           
           //eat the plant
-          p.hp -= 10;
+          p.hp -= 2;
           if (p.hp <= 0){
             p.dead = true;
           }
@@ -74,9 +74,9 @@ class Zombie{
       if (!dead){
         imageMode(CENTER);
         if (eating){
-          image(zombieWalk[zombieFrame], pos.x, pos.y, 195, 270);
+          image(zombieEat[zombieFrame], pos.x, pos.y - 30, 130, 180);
         } else {
-          image(zombieEat[zombieFrame], pos.x, pos.y, 195, 270);
+          image(zombieWalk[zombieFrame], pos.x, pos.y - 30, 130, 180);
         }
       }
     }

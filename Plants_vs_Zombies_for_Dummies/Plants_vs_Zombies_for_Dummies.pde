@@ -63,11 +63,16 @@ void setup(){
 
 void draw(){
 
+  
+  if (gameState == 1){
+ 
   image(lawn, width/2, height/2);
   
   if (!shoveling){
     image(shovel, width/2, height/2);
   }
+  
+  drawUI();
   
   for (int r = 0; r < rows; r++){
   for (int c = 0; c < cols; c++){
@@ -91,8 +96,6 @@ void draw(){
       }
   }
   
-  
-  
   for (int i = peas.size() - 1; i >= 0; i -= 1){
       Pea p = peas.get(i);
       p.update();
@@ -102,38 +105,51 @@ void draw(){
         p.show();
       }
     }
-  
+
+  // update and draw zombies
+  for (int i = zombies.size() - 1; i >= 0; i -= 1) {
+    Zombie z = zombies.get(i);
+    z.update();
+    if (z.dead) {
+      zombies.remove(i);
+    } else {
+      z.show();
+      if (z.reachedHouse) {
+        
+      }
+    }
+  }
   zSpawn += 1; 
   
-  if (firstZombie && zSpawn >= 1200){
+  if (firstZombie && zSpawn >= 1500){
     spawnZombie();
     firstZombie = false;
     secondZombie = true;
     zSpawn = 0;
-  } else if (secondZombie && zSpawn >= 800){
+  } else if (secondZombie && zSpawn >= 1100){
     spawnZombie();
     secondZombie = false;
     thirdZombie = true;
     zSpawn = 0;
-  } else if (thirdZombie && zSpawn >= 800){
+  } else if (thirdZombie && zSpawn >= 1000){
     spawnZombie();
     thirdZombie = false;
     zSpawn = 0;
   } else if (!firstZombie && !secondZombie &&
-             !thirdZombie && zSpawn >= 400){
+             !thirdZombie && zSpawn >= 600){
     spawnZombie();
     zSpawn = 0;
   }
-
+println(zSpawn);
   //show order; lawn, plants, zombies, sun, UI, shovel
-  drawUI();
+
   select();
   //little system to spawn suns periodically
   if (frameCount - lastSkySunFrame > skySunInterval){
     spawnSkySun();
     lastSkySunFrame = frameCount;
   }
-  
+  }
 }
 
 void drawUI(){

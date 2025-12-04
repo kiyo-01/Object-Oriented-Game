@@ -43,6 +43,4 @@ void show(){
     image(sun, pos.x, pos.y);
   }
 }
-
-
 }

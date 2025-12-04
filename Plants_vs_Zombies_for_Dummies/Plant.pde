@@ -6,6 +6,7 @@ class Plant{
          wallnutHurt, wallnutDamaged;
   PImage peashooterSelected, sunflowerSelected, wallnutSelected;
   int peashooterFrame, sunflowerFrame;
+  boolean fine = true, hurt = false, dying = false;
 
   
   Plant(Tile tile, int plantType){
@@ -36,7 +37,7 @@ class Plant{
     } else if (type == 2){
       hp = 100;
     } else if (type == 3){
-      hp = 900;
+      hp = 4000;
     }
   }
   
@@ -105,20 +106,25 @@ class Plant{
            cd = 1200;  
            
            }
-         } else if (type == 3){
+         } 
+           
          }
      }
     }
-  }
+ 
   void show(){
     imageMode(CENTER);
     if (type == 1){
-      image(peashooterIdle[peashooterFrame], x, y, 180, 180);
+      image(peashooterIdle[peashooterFrame], x, y, 150, 150);
     } else if (type == 2){
-      image(sunflowerIdle[sunflowerFrame], x, y, 180, 180);
-    } else if (type == 3){
-      image(wallnutIdle, x, y, 180, 180);
-    }
+      image(sunflowerIdle[sunflowerFrame], x, y, 150, 150);
+    } else if (type == 3 && hp >= 2600){
+      image(wallnutIdle, x, y, 150, 150);
+    } else if (type == 3 && hp <= 2600 && hp >= 1300){
+      image(wallnutHurt, x, y, 150, 150);
+    } else if (type == 3 && hp <= 1300){
+      image(wallnutDamaged, x, y, 150, 150);
+    }   
   }
   
 

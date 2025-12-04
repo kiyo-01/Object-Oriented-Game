@@ -48,7 +48,7 @@ class Pea{
   
   void show(){
     if (!gone){
-      image(pea, pos.x, pos.y);
+      image(pea, pos.x + 20, pos.y - 20);
       
     } 
 }
