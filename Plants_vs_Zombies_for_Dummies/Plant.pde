@@ -14,7 +14,7 @@ class Plant{
     col = tile.col; 
     x = (tile.x1 + tile.x2) / 2;
     y = (tile.y1 + tile.y2) / 2; //reverted, I am stupid
-    cd = 0;
+    cd = 120;
     dead = false;
     
   peashooterIdle = new PImage[4];
@@ -50,20 +50,60 @@ class Plant{
          peashooterFrame = (peashooterFrame + 1) % peashooterIdle.length;
          sunflowerFrame = (sunflowerFrame + 1) % sunflowerIdle.length;
          }
-         
+         //if you clicked on peashooter seed and then a tile...
          if (type == 1){
            if (cd > 0){
              cd = cd - 1;
            } else {
            //pea shooting 
-           float shibal = 1;
+           boolean zombieAhead = false;
+           int i;
+           for (i = 0; i < zombies.size(); i += 1){
+             Zombie z = zombies.get(i);
+             if (!z.dead && z.row == row && z.pos.x > x){
+               zombieAhead = true;
+             }
            }
+           
+           if (zombieAhead){
+             Pea p = new Pea();
+             //start just to the right of the peashooter (at its moutH)
+             p.pos.set(x + 15, y);
+             //pea speed;
+             p.vel.set(4,0);
+             p.row = row;
+             //add to global arraylist
+             peas.add(p);
+             
+             //to honor peashooter's 1.425 sec shoot speed
+             cd = 86;
+           }
+           }
+         
+           
+         //if you clicked on sunflower seed and then a tile...
          } else if (type == 2){
            if (cd > 0){ 
              cd = cd - 1;
            } else {
            //sundrop
-           float shibal = 2;
+           SunDrop s = new SunDrop();
+           
+           //start at sunflower's location
+           s.pos.set(x, y);
+           //small hop upwards
+           s.vel.set(0, -2);
+           //gravity pulling it down
+           s.acc.set(0, 0.08);
+           //where it will land (right at the feet of the flower)
+           s.targetY = y + 30;
+           //add to global arraylsit
+           suns.add(s);
+           //wait x amount of frames before next sun
+           //sunflower in the og is 24 secs per sun
+           //for this, it'll be 20 secs to make up for shorter lawn
+           cd = 1200;  
+           
            }
          } else if (type == 3){
          }

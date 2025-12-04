@@ -1,10 +1,8 @@
-//testing animations 
 PImage zombieWalk[], zombieEat[];
 PImage lawn, shovel, ui;
 PImage peashooterSelected, sunflowerSelected, wallnutSelected;
-int zombieFrame;
-boolean noBlock = true, shoveling = false, plantingMode = false;
-int sunBank = 5000;
+boolean shoveling = false, plantingMode = false;
+int sunBank = 50;
 int rows = 3, cols = 7;
 Tile[][] tiles = new Tile[rows][cols];
 
@@ -12,15 +10,19 @@ int gameState = 1; //1 = gameplay, 2 = win, 3 = loss
 int selectedPlantType = 0; //1 = peashooter, 2 = sunflower, 3 = wallnut
 
 ArrayList<SunDrop> suns = new ArrayList<SunDrop>();
+ArrayList<Pea> peas = new ArrayList<Pea>();
+ArrayList<Zombie> zombies = new ArrayList<Zombie>();
 
-int skySunInterval = 260; //how often sky suns appear (in frames)
+int skySunInterval = 600; //how often sky suns appear (in frames)
 int lastSkySunFrame = 0;
-
+//the first few zombies will spawn slower
+boolean firstZombie = true, secondZombie = false, thirdZombie = false;
+int zSpawn = 0; 
 
 void setup(){
 
   size(960, 540);
-  
+  frameRate(60);
   imageMode(CENTER);
   
   lawn = loadImage("lawn.png");
@@ -55,15 +57,8 @@ void setup(){
   tiles[2][4] = new Tile(535, 375, 648, 499, 2, 4);
   tiles[2][5] = new Tile(661, 374, 786, 500, 2, 5);
   tiles[2][6] = new Tile(791, 376, 915, 506, 2, 6);
-  
-  zombieWalk = new PImage[2];
-  for (int i = 0; i < zombieWalk.length; i++){
-    zombieWalk[i] = loadImage("zombieWalk" + (i + 1) + ".png");
-  }
-  zombieEat = new PImage[2];
-  for (int i = 0; i < zombieEat.length; i++){
-    zombieEat[i] = loadImage("zombieEat" + (i + 1) + ".png");
-}
+
+
 }
 
 void draw(){
@@ -83,16 +78,7 @@ void draw(){
     }
   }
 }
-  
-  if (frameCount % 50 == 0){
-    zombieFrame = (zombieFrame + 1) % zombieWalk.length;
-  }
-  
-  if (noBlock){
-    image(zombieWalk[zombieFrame], 700, height/2, 195, 270);
-  } else {
-    image(zombieEat[zombieFrame], 700, height/2, 195, 270);
-  }
+
   
   //update and draw suns using arraylist
   for (int i = suns.size() - 1; i >= 0; i--){
@@ -106,10 +92,42 @@ void draw(){
   }
   
   
+  
+  for (int i = peas.size() - 1; i >= 0; i -= 1){
+      Pea p = peas.get(i);
+      p.update();
+      if (p.gone){
+        peas.remove(i);
+      } else { 
+        p.show();
+      }
+    }
+  
+  zSpawn += 1; 
+  
+  if (firstZombie && zSpawn >= 1200){
+    spawnZombie();
+    firstZombie = false;
+    secondZombie = true;
+    zSpawn = 0;
+  } else if (secondZombie && zSpawn >= 800){
+    spawnZombie();
+    secondZombie = false;
+    thirdZombie = true;
+    zSpawn = 0;
+  } else if (thirdZombie && zSpawn >= 800){
+    spawnZombie();
+    thirdZombie = false;
+    zSpawn = 0;
+  } else if (!firstZombie && !secondZombie &&
+             !thirdZombie && zSpawn >= 400){
+    spawnZombie();
+    zSpawn = 0;
+  }
+
   //show order; lawn, plants, zombies, sun, UI, shovel
   drawUI();
   select();
-  
   //little system to spawn suns periodically
   if (frameCount - lastSkySunFrame > skySunInterval){
     spawnSkySun();
@@ -121,7 +139,8 @@ void draw(){
 void drawUI(){
   image(ui, width/2, height/2);
   textSize(24);
-  text(sunBank, 55, 104);
+  textAlign(CENTER, CENTER);
+  text(sunBank, 76, 96);
   fill(0);
 }
 
@@ -199,7 +218,6 @@ void mousePressed(){
   //placing plants on tiles
   if (!clickedCard) {
     if (plantingMode && selectedPlantType != 0){
-
       int r, c;
       for (r = 0; r < rows; r++){
         for (c = 0; c < cols; c++){
@@ -265,3 +283,38 @@ void spawnSkySun(){
   s.value = 25;
   suns.add(s);
 }
+
+void spawnZombie(){
+  float lane = random(1);
+  float startY;
+  int rowNumber;
+  
+  //pick one of 3 rows based on lane
+  if (lane < 1.0/3.0){
+    //top row
+    rowNumber = 0;
+    startY = (tiles[0][0].y1 + tiles[0][0].y2)/2.0;
+  } else if (lane < 2.0/3.0){
+    //middle row
+    rowNumber = 1;
+    startY = (tiles[1][0].y1 + tiles[1][0].y2)/2.0;
+  } else {
+    //bottom row
+    rowNumber = 2;
+    startY = (tiles[2][0].y1 + tiles[2][0].y2)/2.0;
+  }
+  
+  Zombie z = new Zombie();
+  
+  //start just off the right edge on the "road"
+  z.pos.set(width + 60, startY);
+  //walk left
+  z.vel.set(-0.4, 0);
+  //tell the zombie which row its in for collisions
+  z.row = rowNumber;
+  
+  zombies.add(z);
+  
+}
+  
+  
