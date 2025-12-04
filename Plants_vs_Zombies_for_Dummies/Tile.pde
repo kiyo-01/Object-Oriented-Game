@@ -15,7 +15,4 @@ class Tile{
     hover = false;
  
   }
-  
-  
-  
 }
