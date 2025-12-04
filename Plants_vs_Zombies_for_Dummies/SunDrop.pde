@@ -1,14 +1,14 @@
 class SunDrop{
   PVector pos, vel, acc;
   PImage sun;
-  float targetY = random(270, 540);
+  float targetY = random(270, 480);
   int value, life;
   boolean gone;
   
   SunDrop(){
-    PVector pos = new PVector();
-    PVector vel = new PVector();
-    PVector acc = new PVector();
+    pos = new PVector();
+    vel = new PVector();
+    acc = new PVector();
     
     sun = loadImage("sun.png");
     

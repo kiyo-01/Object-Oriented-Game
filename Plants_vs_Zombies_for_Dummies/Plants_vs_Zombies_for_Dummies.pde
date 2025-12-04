@@ -93,6 +93,19 @@ void draw(){
   } else {
     image(zombieEat[zombieFrame], 700, height/2, 195, 270);
   }
+  
+  //update and draw suns using arraylist
+  for (int i = suns.size() - 1; i >= 0; i--){
+    SunDrop s = suns.get(i);
+      s.update();
+      if (s.gone){
+        suns.remove(i);
+      } else {
+        s.show();
+      }
+  }
+  
+  
   //show order; lawn, plants, zombies, sun, UI, shovel
   drawUI();
   select();
@@ -107,7 +120,9 @@ void draw(){
 
 void drawUI(){
   image(ui, width/2, height/2);
-
+  textSize(24);
+  text(sunBank, 55, 104);
+  fill(0);
 }
 
 void keyPressed(){
@@ -121,6 +136,23 @@ void mousePressed(){
 
   if (gameState == 1){
     boolean clickedCard = false; 
+    boolean clickedSun = false;
+    
+    //sun clicking
+    for (int i = suns.size() - 1; i >= 0; i--){
+      SunDrop s = suns.get(i);
+      float d = dist(mouseX, mouseY, s.pos.x, s.pos.y);
+      if (d < 20){
+        sunBank = sunBank + s.value;
+        s.gone = true;
+        clickedSun = true;
+      }
+    }
+    
+    
+    
+    if (!clickedSun){
+      clickedCard = false;
     
     //seed packet hitboxes
     
@@ -162,11 +194,12 @@ void mousePressed(){
         plantingMode = true;
       }
     }
+    }
   
   //placing plants on tiles
   if (!clickedCard) {
     if (plantingMode && selectedPlantType != 0){
-      boolean placed = false;
+
       int r, c;
       for (r = 0; r < rows; r++){
         for (c = 0; c < cols; c++){
@@ -184,7 +217,7 @@ void mousePressed(){
                 if (sunBank >= cost){
                   sunBank = sunBank - cost;
                   t.plant = new Plant(t, selectedPlantType);
-                  placed = true;
+
                 }
              }
            }
@@ -204,7 +237,7 @@ void mousePressed(){
   }
 
   
-  println(selectedPlantType, plantingMode);
+  println("x " + mouseX, "y " + mouseY);
 
 }
 
@@ -226,7 +259,7 @@ void spawnSkySun(){
   s.pos.set(random(width*0.2, width*0.8), -20);
   
   //slow downward speed plus gravity
-  s.vel.set(0, 1);
+  s.vel.set(0, 0.5);
   s.acc.set(0, 0.08); //because I NEED to have accel
   
   s.value = 25;
