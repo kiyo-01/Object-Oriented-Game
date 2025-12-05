@@ -1,6 +1,6 @@
 class Plant{
-  int type, row, col, hp, cd;
-  float x, y;
+  int type, row, col, hp, cd; //what plant + what tile is it on?
+  float x, y; //center of tile
   boolean dead;
   PImage peashooterIdle[], sunflowerIdle[], wallnutIdle, 
          wallnutHurt, wallnutDamaged;
@@ -12,9 +12,10 @@ class Plant{
     type = plantType;
     row = tile.row;
     col = tile.col; 
+    //center of tile
     x = (tile.x1 + tile.x2) / 2;
     y = (tile.y1 + tile.y2) / 2; //reverted, I am stupid
-    cd = 120;
+    cd = 120; //initial cooldown in frames before first action
     dead = false;
     
   peashooterIdle = new PImage[4];
@@ -30,41 +31,40 @@ class Plant{
   wallnutHurt = loadImage("walnut2.png");
   wallnutDamaged = loadImage("walnut3.png");
 
-    
-    if (type == 1){
-      hp = 100;
-    } else if (type == 2){
-      hp = 100;
+    //set hp based on type
+    if (type == 1 || type == 2){
+      hp = 100; //peashooter and sunflower
     } else if (type == 3){
-      hp = 4000;
+      hp = 4000; //wallnut
     }
   }
   
   void update(){
      if (!dead){
        if (hp <= 0){
+         //mark plant as dead (null logic on zombie side)
          dead = true;
        } else {
          //frame tracker
-         if (frameCount % 20 == 0){
+         if (frameCount % 30 == 0){
          peashooterFrame = (peashooterFrame + 1) % peashooterIdle.length;
          sunflowerFrame = (sunflowerFrame + 1) % sunflowerIdle.length;
          }
          //if you clicked on peashooter seed and then a tile...
          if (type == 1){
            if (cd > 0){
-             cd = cd - 1;
+             cd = cd - 1; //shooting countdown
            } else {
            //pea shooting 
            boolean zombieAhead = false;
-           int i;
-           for (i = 0; i < zombies.size(); i += 1){
+           //is there a zombie?
+           for (int i = 0; i < zombies.size(); i += 1){
              Zombie z = zombies.get(i);
              if (!z.dead && z.row == row && z.pos.x > x){
                zombieAhead = true;
              }
            }
-           
+           //if yes, shoot on sight
            if (zombieAhead){
              Pea p = new Pea();
              //start just to the right of the peashooter (at its moutH)
@@ -80,15 +80,13 @@ class Plant{
            }
            }
          
-           
          //if you clicked on sunflower seed and then a tile...
          } else if (type == 2){
            if (cd > 0){ 
-             cd = cd - 1;
+             cd = cd - 1; //cooldown to sundrop
            } else {
            //sundrop
            SunDrop s = new SunDrop();
-           
            //start at sunflower's location
            s.pos.set(x, y);
            //small hop upwards
@@ -103,10 +101,8 @@ class Plant{
            //sunflower in the og is 24 secs per sun
            //for this, it'll be 20 secs to make up for shorter lawn
            cd = 1200;  
-           
            }
          } 
-           
          }
      }
     }
@@ -125,6 +121,4 @@ class Plant{
       image(wallnutDamaged, x, y, 150, 150);
     }   
   }
-  
-
 }

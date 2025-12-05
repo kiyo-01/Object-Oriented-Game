@@ -1,8 +1,8 @@
 class Zombie{
   PVector pos = new PVector();
   PVector vel = new PVector();
-  int row, hp, zombieFrame;
-  boolean dead, eating = false;
+  int row, hp, zombieFrame; //which row is it on?
+  boolean dead, eating = false; //status
   PImage zombieWalk[], zombieEat[];
  
   Zombie(){
@@ -21,21 +21,17 @@ class Zombie{
   
   void update(){
     if (!dead){
-    
     boolean ediblePlant = false;
     int c;
-    
     //look for plant in this row to eat
     for (c = 0; c < cols; c += 1){
       Tile t = tiles[row][c];
       if (t.plant != null && !t.plant.dead){
         Plant p = t.plant;
         float d = pos.x - p.x;
-        
-        //zombie overlapping / right next to plant
+        //zombie "touching" plant
         if (d > -20 && d < 40){
           ediblePlant = true;
-          
           //eat the plant
           p.hp -= 2;
           if (!yummy.isPlaying()){
@@ -43,15 +39,14 @@ class Zombie{
           }
           if (p.hp <= 0){
             p.dead = true;
-            t.plant = null;
+            t.plant = null; //remove plant from tile when eaten
           }
         }
       }
     }
-    
     if (ediblePlant){
+      //switch to eating anim
       eating = true;
-
     } else { 
       eating = false;
       //no plant in range to eat, keep moving
@@ -60,18 +55,13 @@ class Zombie{
         reachedHouse = true;
       }
     }
-    
- 
     if (hp <= 0){
       dead = true;
     }
- 
-    
     //animation counter
      if (frameCount % 50 == 0){
     zombieFrame = (zombieFrame + 1) % zombieWalk.length;
   }
-    
     }
   }
     

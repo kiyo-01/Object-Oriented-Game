@@ -1,9 +1,9 @@
 class SunDrop{
   PVector pos, vel, acc;
   PImage sun;
-  float targetY = random(270, 480);
-  int value, life;
-  boolean gone;
+  float targetY = random(270, 480); //where sky suns stop falling
+  int value, life; //sun value and how long it sits on the ground
+  boolean gone; //remove from list if true
   
   SunDrop(){
     pos = new PVector();
