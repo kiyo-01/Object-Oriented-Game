@@ -2,7 +2,6 @@ class Pea{
   PVector pos = new PVector(); 
   PVector vel = new PVector();
   int row, dmg;
-  int totalZombies = 20;
   boolean gone;
   PImage pea;
 

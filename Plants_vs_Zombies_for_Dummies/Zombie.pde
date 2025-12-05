@@ -2,13 +2,12 @@ class Zombie{
   PVector pos = new PVector();
   PVector vel = new PVector();
   int row, hp, zombieFrame;
-  boolean dead, reachedHouse, eating = false;
+  boolean dead, eating = false;
   PImage zombieWalk[], zombieEat[];
  
   Zombie(){
     hp = 160;
     dead = false;
-    reachedHouse = false;
     
     zombieWalk = new PImage[2];
     for (int i = 0; i < zombieWalk.length; i++){

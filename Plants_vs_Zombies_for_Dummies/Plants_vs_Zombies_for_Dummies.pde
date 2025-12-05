@@ -1,7 +1,7 @@
 PImage zombieWalk[], zombieEat[];
 PImage lawn, shovel, ui;
 PImage peashooterSelected, sunflowerSelected, wallnutSelected;
-boolean shoveling = false, plantingMode = false;
+boolean shoveling = false, plantingMode = false, reachedHouse = false;
 int sunBank = 50;
 int rows = 3, cols = 7;
 Tile[][] tiles = new Tile[rows][cols];
@@ -17,7 +17,7 @@ int skySunInterval = 600; //how often sky suns appear (in frames)
 int lastSkySunFrame = 0;
 //the first few zombies will spawn slower
 boolean firstZombie = true, secondZombie = false, thirdZombie = false;
-int zSpawn = 0; 
+int zSpawn = 0, totalZombies = 20, zombiesKilled; 
 
 import processing.sound.*;
 
@@ -38,14 +38,12 @@ void setup(){
   sunflowerSelected = loadImage("sunflowerSelected.png");
   wallnutSelected = loadImage("wallnutSelected.png");
   
-  grassWalk = new SoundFile(this, "04. Grasswalk.wav");
+  grassWalk = new SoundFile(this, "grasswalk.mp3");
   hit = new SoundFile(this, "plants-vs-zombies-hit.wav");
   yummy = new SoundFile(this, "pvz-eating-yummy.wav");
   pickup = new SoundFile(this, "plants-vs-zombies-sun-pickup.wav");
   
-  if (gameState == 1){
-
-  }
+  grassWalk.play();
   
   tiles[0][0] = new Tile(39, 111, 152, 222, 0, 0);
   tiles[0][1] = new Tile(159, 109, 281, 229, 0, 1);
@@ -78,14 +76,18 @@ void draw(){
 
   
   if (gameState == 1){
-
-  image(lawn, width/2, height/2); //YOU FORGOT TO UPLOAD THE BACKGROUND YOU DOLT
   
-  if (!shoveling){
-    image(shovel, width/2, height/2);
-  }
+  
+  
+  image(lawn, width/2, height/2); //fixed!
+ 
   
   drawUI();
+  progressBar();
+  
+  if (!shoveling){
+  image(shovel, width/2, height/2);
+  }
   
   for (int r = 0; r < rows; r++){
   for (int c = 0; c < cols; c++){
@@ -127,9 +129,7 @@ void draw(){
       zombies.remove(i);
     } else {
       z.show();
-      if (z.reachedHouse) {
-        
-      }
+       
     }
   }
   zSpawn += 1; 
@@ -149,11 +149,11 @@ void draw(){
     thirdZombie = false;
     zSpawn = 0;
   } else if (!firstZombie && !secondZombie &&
-             !thirdZombie && zSpawn >= 600){
+             !thirdZombie && zSpawn >= 700){
     spawnZombie();
     zSpawn = 0;
   }
-println(zSpawn);
+println(grassWalk.duration());
   //show order; lawn, plants, zombies, sun, UI, shovel
 
   select();
@@ -162,6 +162,12 @@ println(zSpawn);
     spawnSkySun();
     lastSkySunFrame = frameCount;
   }
+  
+  if (zombiesKilled == totalZombies){
+    gameState = 2;
+  } else if (reachedHouse){
+    gameState = 3;
+  }
   }
 }
 
@@ -169,8 +175,9 @@ void drawUI(){
   image(ui, width/2, height/2);
   textSize(24);
   textAlign(CENTER, CENTER);
-  text(sunBank, 76, 96);
   fill(0);
+  text(sunBank, 76, 96);
+
 }
 
 void keyPressed(){
@@ -351,4 +358,26 @@ void spawnZombie(){
   
 }
   
+void progressBar(){
+  float barWidth = 200;
+  float barHeight = 20;
+  float x = width - barWidth - 30;
+  float y = height - barHeight - 30;
+  
+  float progress = zombiesKilled / (float)totalZombies;
+  if (progress > 1){
+    progress = 1;
+  }
+  
+  noStroke();
+  fill(50, 50, 50, 100);
+  rect(x, y, barWidth, barHeight);
+  
+  fill(255, 215, 0);
+  rect(x, y, barWidth * progress, barHeight);
+  
+  noFill();
+  stroke(0);
+  rect(x, y, barWidth, barHeight);
+}
   

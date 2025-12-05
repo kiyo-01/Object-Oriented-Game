@@ -6,7 +6,6 @@ class Plant{
          wallnutHurt, wallnutDamaged;
   PImage peashooterSelected, sunflowerSelected, wallnutSelected;
   int peashooterFrame, sunflowerFrame;
-  boolean fine = true, hurt = false, dying = false;
 
   
   Plant(Tile tile, int plantType){
