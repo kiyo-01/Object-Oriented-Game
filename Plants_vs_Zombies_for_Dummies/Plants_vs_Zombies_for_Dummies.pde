@@ -1,12 +1,13 @@
 PImage zombieWalk[], zombieEat[];
 PImage lawn, shovel, ui;
 PImage peashooterSelected, sunflowerSelected, wallnutSelected;
+PImage loseScreen, brain, trophy;
 boolean shoveling = false, plantingMode = false, reachedHouse = false;
 int sunBank = 50;
 int rows = 3, cols = 7;
 Tile[][] tiles = new Tile[rows][cols];
 
-int gameState = 1; //1 = gameplay, 2 = win, 3 = loss
+int gameState = 2; //1 = gameplay, 2 = win, 3 = loss
 int selectedPlantType = 0; //1 = peashooter, 2 = sunflower, 3 = wallnut
 
 ArrayList<SunDrop> suns = new ArrayList<SunDrop>();
@@ -19,9 +20,14 @@ int lastSkySunFrame = 0;
 boolean firstZombie = true, secondZombie = false, thirdZombie = false;
 int zSpawn = 0, totalZombies = 20, zombiesKilled; 
 
+boolean loseMusicPlayed = false, noPlayed = false, riffPlayed = false;
+float loseCountdown = 120;
+int fontColour; //changes depending on win or lose
+
 import processing.sound.*;
 
-SoundFile grassWalk, hit, yummy, pickup;
+SoundFile grassWalk, hit, yummy, pickup, planting, no, 
+          loseMusic, shoveled, victoryRiff;
 
 
 void setup(){
@@ -38,12 +44,21 @@ void setup(){
   sunflowerSelected = loadImage("sunflowerSelected.png");
   wallnutSelected = loadImage("wallnutSelected.png");
   
+  loseScreen = loadImage("loseScreen.png");
+  brain = loadImage("brain.png");
+  trophy = loadImage("trophy.png");
+  
   grassWalk = new SoundFile(this, "grasswalk.mp3");
   hit = new SoundFile(this, "plants-vs-zombies-hit.wav");
-  yummy = new SoundFile(this, "pvz-eating-yummy.wav");
+  yummy = new SoundFile(this, "SFX chomp.wav");
   pickup = new SoundFile(this, "plants-vs-zombies-sun-pickup.wav");
+  planting = new SoundFile(this, "SFX plant.mp3");
+  no = new SoundFile(this, "pvz-no.mp3");
+  loseMusic = new SoundFile(this, "05. losemusic.mp3");
+  shoveled = new SoundFile(this, "SFX shovel.mp3");
+  victoryRiff = new SoundFile(this, "pvz-winning-music.wav");
   
-  grassWalk.play();
+  grassWalk.loop();
   
   tiles[0][0] = new Tile(39, 111, 152, 222, 0, 0);
   tiles[0][1] = new Tile(159, 109, 281, 229, 0, 1);
@@ -76,9 +91,6 @@ void draw(){
 
   
   if (gameState == 1){
-  
-  
-  
   image(lawn, width/2, height/2); //fixed!
  
   
@@ -153,7 +165,6 @@ void draw(){
     spawnZombie();
     zSpawn = 0;
   }
-println(grassWalk.duration());
   //show order; lawn, plants, zombies, sun, UI, shovel
 
   select();
@@ -168,30 +179,127 @@ println(grassWalk.duration());
   } else if (reachedHouse){
     gameState = 3;
   }
+ 
+  } else if (gameState == 2){
+    background(255);
+    image(trophy, width/2, height/2 - 20);
+    if (!riffPlayed){
+      victoryRiff.play();
+      riffPlayed = true;
+      fontColour = 0;
+    }
+    
+  
+  } else if (gameState == 3){
+    
+    background(0);
+    image(brain, width/2, height/2 - 20);
+    image(loseScreen, width/2, height/2 - 90, 423, 351);
+    fontColour = 255;
+    
+    if (!loseMusicPlayed){
+      loseMusic.play();
+      loseMusicPlayed = true;
+    }
+    
+    if (loseCountdown > 0){
+      loseCountdown -= 1;
+    } else if (!noPlayed){
+      
+      no.play();
+      noPlayed = true;
+    }
+  }
+  
+  if (gameState != 1){
+    grassWalk.stop();
+    
+    //https://processing.org/reference/textFont_.html
+    PFont dwarf;
+    //https://fontsfree.net/dwarven-stonecraft-font-download.html
+    dwarf = createFont("DWARVESC.ttf", 24);
+    fill(fontColour);
+    textSize(24);
+    textAlign(CENTER);
+    textFont(dwarf);
+    text("Press R to restart", width/2, height - 30);
+    
   }
 }
 
 void drawUI(){
+  
+  PFont continuumB;
+  
+  continuumB = createFont("contb.ttf", 24);
   image(ui, width/2, height/2);
   textSize(24);
   textAlign(CENTER, CENTER);
   fill(0);
+  textFont(continuumB);
   text(sunBank, 76, 96);
 
 }
 
 void keyPressed(){
-
-  
-  
-  
+  //restart from win or lose screen
+  if ((gameState == 2 || gameState == 3) && (key == 'r')){
+    restartGame();
+  }
 }
+
+void restartGame(){
+  //return to state 1
+  gameState = 1;
+  reachedHouse = false;
+  
+  //resource reset
+  sunBank = 50;
+  plantingMode = false;
+  shoveling = false;
+  selectedPlantType = 0;
+  
+  //zombie wave reset
+  zSpawn = 0;
+  zombiesKilled = 0;
+  firstZombie = true;
+  secondZombie = false;
+  thirdZombie = false;
+  
+  //clear lists
+  suns.clear();
+  peas.clear();
+  zombies.clear();
+  
+  //clear plants off tiles
+  for(int r = 0; r < rows; r++){
+    for(int c = 0; c < cols; c++){
+      tiles[r][c].plant = null;
+    }
+  }
+  
+  //reset music
+  loseMusic.stop();
+  no.stop();
+  victoryRiff.stop();
+  loseMusicPlayed = false;
+  noPlayed = false;
+  riffPlayed = false;
+  loseCountdown = 120;
+  
+  //restart game music
+  if (!grassWalk.isPlaying()){
+    grassWalk.loop();
+  }
+}
+
 
 void mousePressed(){
 
   if (gameState == 1){
     boolean clickedCard = false; 
     boolean clickedSun = false;
+    boolean clickedShovel = false;
     
     //sun clicking
     for (int i = suns.size() - 1; i >= 0; i--){
@@ -207,13 +315,32 @@ void mousePressed(){
 
     if (!clickedSun){
       clickedCard = false;
+  
+    //shovel hitbox and stuff
+    if (mouseX >= 511 && mouseX <= 565 &&
+        mouseY >= 15 && mouseY <= 64){
+          clickedShovel = true;
+          
+      //shovel mode toggle.
+      if (shoveling){
+        shoveling = false;
+      } else {
+        shoveling = true;
+        //turn off planting mode if shovel is selected.
+        plantingMode = false;
+        selectedPlantType = 0;
+      }
+    }
+    
+    //only handle seed packets if we did NOT click shovel
+    if (!clickedShovel){
     
     //seed packet hitboxes
     
     //peashooter
     if (mouseX >= 151 && mouseX <= 241 && 
         mouseY >= 6 && mouseY <= 92){
-      clickedCard = true;
+        clickedCard = true;
     //if you click this square again, while already selected
     //"unselect" it
     if (plantingMode && selectedPlantType == 1) {
@@ -223,6 +350,7 @@ void mousePressed(){
        //otherwise select as normal
         selectedPlantType = 1;
         plantingMode = true;
+        shoveling = false; //turn off shovel if we choose to plant
     }
       //sunflower
     } else if (mouseX >= 265 && mouseX <= 348 && 
@@ -235,6 +363,7 @@ void mousePressed(){
       } else {
         selectedPlantType = 2;
         plantingMode = true;
+        shoveling = false;
       }
       //wallnut
     } else if (mouseX >= 375 && mouseX <= 446 &&
@@ -246,13 +375,32 @@ void mousePressed(){
       } else {
         selectedPlantType = 3;
         plantingMode = true;
+        shoveling = false;
       }
     }
     }
-  
-  //placing plants on tiles
-  if (!clickedCard) {
-    if (plantingMode && selectedPlantType != 0){
+    }
+  //interacting with tiles
+  if (!clickedCard && !clickedSun && !clickedShovel) {
+    
+    //shovel mode = remove plant if there is one
+    if (shoveling){
+      int r, c;
+      for (r = 0; r < rows; r++){
+        for (c = 0; c < cols; c++){
+          Tile t = tiles[r][c];
+          if (mouseX >= t.x1 && mouseX <= t.x2 &&
+              mouseY >= t.y1 && mouseY <= t.y2){
+                if (t.plant != null){
+                  t.plant = null;
+                  shoveled.play();
+                }
+              }
+        }}
+      //after one shovel turn it off 
+      shoveling = false;
+    
+    } else if (plantingMode && selectedPlantType != 0){
       int r, c;
       for (r = 0; r < rows; r++){
         for (c = 0; c < cols; c++){
@@ -266,10 +414,12 @@ void mousePressed(){
                 } else if (selectedPlantType == 2 || 
                            selectedPlantType == 3){
                   cost = 50;
-                }
+                } 
                 if (sunBank >= cost){
                   sunBank = sunBank - cost;
                   t.plant = new Plant(t, selectedPlantType);
+                  planting.play(); 
+                  //was playing when I couldn't afford a plant, fixed
 
                 }
              }
@@ -285,6 +435,7 @@ void mousePressed(){
       //click somewhere else while not in planting mode = just clear
       plantingMode = false;
       selectedPlantType = 0;
+      shoveling = false;
     }
   }
   }
@@ -362,7 +513,7 @@ void progressBar(){
   float barWidth = 200;
   float barHeight = 20;
   float x = width - barWidth - 30;
-  float y = height - barHeight - 30;
+  float y = height - barHeight - 5;
   
   float progress = zombiesKilled / (float)totalZombies;
   if (progress > 1){
@@ -370,10 +521,10 @@ void progressBar(){
   }
   
   noStroke();
-  fill(50, 50, 50, 100);
+  fill(50, 50, 50, 200);
   rect(x, y, barWidth, barHeight);
   
-  fill(255, 215, 0);
+  fill(#D61146);
   rect(x, y, barWidth * progress, barHeight);
   
   noFill();

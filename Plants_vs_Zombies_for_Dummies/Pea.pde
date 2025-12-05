@@ -41,7 +41,7 @@ class Pea{
               
               if (z.hp <= 0){
                 z.dead = true;
-                totalZombies -= 1;
+                zombiesKilled++; //drive up progress bar
 
               }
             }
